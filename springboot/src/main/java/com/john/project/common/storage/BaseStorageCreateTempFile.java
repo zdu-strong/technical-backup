@@ -36,7 +36,7 @@ public abstract class BaseStorageCreateTempFile extends BaseStorageIsDirectory {
         var relativePath = this.getRelativePathFromResourcePath(relativePathOfResource);
         if (this.cloud.enabled()) {
             var request = new MockHttpServletRequest();
-            request.setRequestURI(this.getResoureUrlFromResourcePath(relativePath));
+            request.setRequestURI(this.getResourceUrlFromResourcePath(relativePath));
             var resource = this.getResourceFromRequest(request);
             if (this.isDirectory(request)) {
                 var tempFolder = this.createTempFolder();
@@ -122,7 +122,7 @@ public abstract class BaseStorageCreateTempFile extends BaseStorageIsDirectory {
             relativePathOfResource = pair.getTwo();
             var relativePath = this.getRelativePathFromResourcePath(relativePathOfResource);
             var request = new MockHttpServletRequest();
-            request.setRequestURI(this.getResoureUrlFromResourcePath(relativePath));
+            request.setRequestURI(this.getResourceUrlFromResourcePath(relativePath));
             try (var input = this.getResourceFromRequest(request).getInputStream()) {
                 var jsonString = IOUtils.toString(input, StandardCharsets.UTF_8);
                 var nameListOfChildFileAndChildFolder = this.objectMapper.readValue(jsonString,
@@ -137,7 +137,7 @@ public abstract class BaseStorageCreateTempFile extends BaseStorageIsDirectory {
                                 Paths.get(relativePath, nameOfChildFileAndChildFolder).toString()));
                     } else {
                         var requestOfChildFileAndChildFolder = new MockHttpServletRequest();
-                        requestOfChildFileAndChildFolder.setRequestURI(this.getResoureUrlFromResourcePath(
+                        requestOfChildFileAndChildFolder.setRequestURI(this.getResourceUrlFromResourcePath(
                                 Paths.get(relativePath, nameOfChildFileAndChildFolder).toString()));
                         try (var inputOfChildFileAndChildFolder = this
                                 .getResourceFromRequest(requestOfChildFileAndChildFolder).getInputStream()) {

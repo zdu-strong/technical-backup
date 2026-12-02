@@ -25,7 +25,7 @@ public class ValidationFieldUtilCheckValidOfUrlNotExistsTest extends BaseTest {
 
     @BeforeEach
     public void beforeEach() {
-        this.url = this.storage.getResoureUrlFromResourcePath(uuidUtil.v4());
+        this.url = this.storage.getResourceUrlFromResourcePath(uuidUtil.v4());
     }
 
 }

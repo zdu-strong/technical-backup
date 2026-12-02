@@ -3,6 +3,11 @@ package com.john.project.common.storage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import com.github.benmanes.caffeine.cache.AsyncLoadingCache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.ArrayUtils;
@@ -17,34 +22,31 @@ import org.springframework.stereotype.Component;
 
 @Component
 public abstract class BaseStorageGetResourceForRequest extends BaseStorageDeleteResource {
+
+    private final AsyncLoadingCache<String, Resource> caffeineLoadCacheOfGetResourceFromRequest = Caffeine.newBuilder()
+            .executor(Executors.newVirtualThreadPerTaskExecutor())
+            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .buildAsync(this::getResourceFromRequestForCache);
+
     /**
      * If it is a directory, return like: JSON.toString(["childFile",
      * "childDirectory"])
      * If it is a directory, return ByteArrayStream, else not.
-     * 
+     *
      * @param request
      * @return
      */
     @SneakyThrows
     public Resource getResourceFromRequest(HttpServletRequest request) {
         String relativePath = this.getRelativePathFromRequest(request);
-        if (this.cloud.enabled()) {
-            return this.cloud.getResource(relativePath);
-        }
-        var file = new File(this.getRootPath(), relativePath);
-        if (file.isDirectory()) {
-            var jsonString = this.objectMapper.writeValueAsString(getChildFileNameListFromDirectory(file));
-            var jsonBytes = jsonString.getBytes(StandardCharsets.UTF_8);
-            return new ByteArrayResource(jsonBytes);
-        }
-        return new RandomAccessFileSystemResource(file);
+        return caffeineLoadCacheOfGetResourceFromRequest.get(relativePath).get();
     }
 
     /**
      * If it is a directory, return like: JSON.toString(["childFile",
      * "childDirectory"])
      * If it is a directory, return ByteArrayStream, else not.
-     * 
+     *
      * @return
      */
     @SneakyThrows
@@ -60,7 +62,7 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
             var bytes = ArrayUtils.toPrimitive(
                     JinqStream.from(Lists.newArrayList(ArrayUtils.toObject(jsonBytes))).skip(startIndex)
                             .limit(rangeContentLength)
-                            .toList().toArray(new Byte[] {}));
+                            .toList().toArray(new Byte[]{}));
             return new ByteArrayResource(bytes);
         }
         return new RangeFileSystemResource(file, startIndex, rangeContentLength);
@@ -70,5 +72,18 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
         return Lists.newArrayList(file.listFiles()).stream()
                 .map((childFile) -> this.getFileNameFromResource(new FileSystemResource(childFile)))
                 .toList();
+    }
+
+    private Resource getResourceFromRequestForCache(String relativePath) {
+        if (this.cloud.enabled()) {
+            return this.cloud.getResource(relativePath);
+        }
+        var file = new File(this.getRootPath(), relativePath);
+        if (file.isDirectory()) {
+            var jsonString = this.objectMapper.writeValueAsString(getChildFileNameListFromDirectory(file));
+            var jsonBytes = jsonString.getBytes(StandardCharsets.UTF_8);
+            return new ByteArrayResource(jsonBytes);
+        }
+        return new RandomAccessFileSystemResource(file);
     }
 }

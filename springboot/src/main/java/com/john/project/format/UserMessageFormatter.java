@@ -52,7 +52,7 @@ public class UserMessageFormatter extends BaseService {
     private String getUrlOfUserMessageEntity(UserMessageEntity userMessageEntity, boolean isActive) {
         if (isActive && !userMessageEntity.getIsRecall()
                 && StringUtils.isNotBlank(userMessageEntity.getFolderName())) {
-            return this.storage.getResoureUrlFromResourcePath(
+            return this.storage.getResourceUrlFromResourcePath(
                     Paths.get(userMessageEntity.getFolderName(), userMessageEntity.getFileName()).toString());
         } else {
             return null;

@@ -6,9 +6,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import com.github.benmanes.caffeine.cache.AsyncLoadingCache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.john.project.common.CloudStorage.CloudStorageInterface;
 import com.john.project.common.EncryptDecryptUtil.EncryptDecryptUtil;
 import com.john.project.common.uuid.UUIDUtil;
@@ -65,6 +68,11 @@ public abstract class BaseStorage {
 
     private String storageRootPath;
 
+    private final AsyncLoadingCache<String, String> caffeineLoadCacheOfGetRelativePathFromRequest = Caffeine.newBuilder()
+            .executor(Executors.newVirtualThreadPerTaskExecutor())
+            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .buildAsync(this::getRelativePathFromRequestForCache);
+
     public String getRootPath() {
         if (StringUtils.isBlank(storageRootPath)) {
             synchronized (getClass()) {
@@ -105,30 +113,12 @@ public abstract class BaseStorage {
 
     @SneakyThrows
     public String getRelativePathFromRequest(HttpServletRequest request) {
-        var pathSegmentList = new URIBuilder(request.getRequestURI()).getPathSegments().stream()
-                .filter(s -> StringUtils.isNotBlank(s)).toList();
-        if (JinqStream.from(pathSegmentList).findFirst().get().equals("resource")) {
-            pathSegmentList = JinqStream.from(pathSegmentList).skip(1).toList();
-        } else if (JinqStream.from(pathSegmentList).findFirst().get().equals("download")
-                && JinqStream.from(pathSegmentList).skip(1).findFirst().get().equals("resource")) {
-            pathSegmentList = JinqStream.from(pathSegmentList).skip(2).toList();
-        } else if (JinqStream.from(pathSegmentList).findFirst().get().equals("is_directory")
-                && JinqStream.from(pathSegmentList).skip(1).findFirst().get().equals("resource")) {
-            pathSegmentList = JinqStream.from(pathSegmentList).skip(2).toList();
-        } else {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported resource path");
-        }
-        var encryptJsonString = JinqStream.from(pathSegmentList).findFirst().get();
-        var jsonString = this.encryptDecryptUtil.decryptByAES(encryptJsonString);
-        ResourceAccessLegalModel resourceAccessLegalModel = this.objectMapper.readValue(jsonString,
-                ResourceAccessLegalModel.class);
-        return this.getRelativePathFromResourcePath(
-                String.join("/", Lists.asList(resourceAccessLegalModel.getRootFolderName(),
-                        JinqStream.from(pathSegmentList).skip(1).toArray(String[]::new))));
+        var requestURI = request.getRequestURI();
+        return this.caffeineLoadCacheOfGetRelativePathFromRequest.get(requestURI).get();
     }
 
     @SneakyThrows
-    public String getResoureUrlFromResourcePath(String relativePathOfResource) {
+    public String getResourceUrlFromResourcePath(String relativePathOfResource) {
         String relativePath = this.getRelativePathFromResourcePath(relativePathOfResource);
         String rootFolderName = JinqStream.from(Lists.newArrayList(StringUtils.split(relativePath, "/")))
                 .findFirst().get();
@@ -212,4 +202,29 @@ public abstract class BaseStorage {
         }
         return folderName;
     }
+
+    @SneakyThrows
+    private String getRelativePathFromRequestForCache(String requestURI) {
+        var pathSegmentList = new URIBuilder(requestURI).getPathSegments().stream()
+                .filter(s -> StringUtils.isNotBlank(s)).toList();
+        if (JinqStream.from(pathSegmentList).findFirst().get().equals("resource")) {
+            pathSegmentList = JinqStream.from(pathSegmentList).skip(1).toList();
+        } else if (JinqStream.from(pathSegmentList).findFirst().get().equals("download")
+                && JinqStream.from(pathSegmentList).skip(1).findFirst().get().equals("resource")) {
+            pathSegmentList = JinqStream.from(pathSegmentList).skip(2).toList();
+        } else if (JinqStream.from(pathSegmentList).findFirst().get().equals("is_directory")
+                && JinqStream.from(pathSegmentList).skip(1).findFirst().get().equals("resource")) {
+            pathSegmentList = JinqStream.from(pathSegmentList).skip(2).toList();
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported resource path");
+        }
+        var encryptJsonString = JinqStream.from(pathSegmentList).findFirst().get();
+        var jsonString = this.encryptDecryptUtil.decryptByAES(encryptJsonString);
+        ResourceAccessLegalModel resourceAccessLegalModel = this.objectMapper.readValue(jsonString,
+                ResourceAccessLegalModel.class);
+        return this.getRelativePathFromResourcePath(
+                String.join("/", Lists.asList(resourceAccessLegalModel.getRootFolderName(),
+                        JinqStream.from(pathSegmentList).skip(1).toArray(String[]::new))));
+    }
+
 }

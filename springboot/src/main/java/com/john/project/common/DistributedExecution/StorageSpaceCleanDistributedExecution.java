@@ -31,7 +31,7 @@ public class StorageSpaceCleanDistributedExecution extends BaseDistributedExecut
                 this.longTermTaskUtil.runSkipWhenExists(sneaky(() -> {
                     if (!this.storageSpaceService.isUsed(folderName)) {
                         var request = new MockHttpServletRequest();
-                        request.setRequestURI(this.storage.getResoureUrlFromResourcePath(folderName));
+                        request.setRequestURI(this.storage.getResourceUrlFromResourcePath(folderName));
                         this.storage.delete(request);
                         if (new File(this.storage.getRootPath(), folderName).exists()) {
                             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

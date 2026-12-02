@@ -64,7 +64,7 @@ public abstract class BaseStorageSave extends BaseStorageCreateTempFile {
         storageFileModel.setRelativePath(relativePath);
 
         /* Set relative url */
-        storageFileModel.setRelativeUrl(this.getResoureUrlFromResourcePath(relativePath));
+        storageFileModel.setRelativeUrl(this.getResourceUrlFromResourcePath(relativePath));
 
         /* Set relative download url */
         storageFileModel.setRelativeDownloadUrl("/download" + storageFileModel.getRelativeUrl());
@@ -110,7 +110,7 @@ public abstract class BaseStorageSave extends BaseStorageCreateTempFile {
         storageFileModel.setFileName(file.getOriginalFilename());
         storageFileModel.setRelativePath(this.getRelativePathFromResourcePath(
                 Paths.get(storageFileModel.getFolderName(), storageFileModel.getFileName()).toString()));
-        storageFileModel.setRelativeUrl(this.getResoureUrlFromResourcePath(storageFileModel.getRelativePath()));
+        storageFileModel.setRelativeUrl(this.getResourceUrlFromResourcePath(storageFileModel.getRelativePath()));
         storageFileModel.setRelativeDownloadUrl("/download" + storageFileModel.getRelativePath());
         if (this.cloud.enabled()) {
             this.cloud.storageResource(tempFile, storageFileModel.getRelativePath());
@@ -133,7 +133,7 @@ public abstract class BaseStorageSave extends BaseStorageCreateTempFile {
         storageFileModel.setRelativePath(relativePath);
 
         /* Set relative url */
-        storageFileModel.setRelativeUrl(this.getResoureUrlFromResourcePath(relativePath));
+        storageFileModel.setRelativeUrl(this.getResourceUrlFromResourcePath(relativePath));
 
         /* Set relative download url */
         storageFileModel.setRelativeDownloadUrl("/download" + storageFileModel.getRelativeUrl());
@@ -153,7 +153,7 @@ public abstract class BaseStorageSave extends BaseStorageCreateTempFile {
         storageFileModel.setRelativePath(relativePath);
 
         /* Set relative url */
-        storageFileModel.setRelativeUrl(this.getResoureUrlFromResourcePath(relativePath));
+        storageFileModel.setRelativeUrl(this.getResourceUrlFromResourcePath(relativePath));
 
         /* Set relative download url */
         storageFileModel.setRelativeDownloadUrl("/download" + storageFileModel.getRelativeUrl());
@@ -168,7 +168,7 @@ public abstract class BaseStorageSave extends BaseStorageCreateTempFile {
     private Long getResourceSizeByRelativePath(String relativePathOfResource) {
         var relativePath = this.getRelativePathFromResourcePath(relativePathOfResource);
         var request = new MockHttpServletRequest();
-        request.setRequestURI(this.getResoureUrlFromResourcePath(relativePath));
+        request.setRequestURI(this.getResourceUrlFromResourcePath(relativePath));
         var resource = this.getResourceFromRequest(request);
         if (this.cloud.enabled()) {
             if (resource instanceof ByteArrayResource) {
