@@ -28,6 +28,11 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
             .expireAfterWrite(1, TimeUnit.SECONDS)
             .buildAsync(this::getResourceFromRequestForCache);
 
+    private final AsyncLoadingCache<String, Resource> caffeineLoadCacheOfGetResourceFromRequestForRange = Caffeine.newBuilder()
+            .executor(Executors.newVirtualThreadPerTaskExecutor())
+            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .buildAsync(this::getResourceFromRequestForRangeForCache);
+
     /**
      * If it is a directory, return like: JSON.toString(["childFile",
      * "childDirectory"])
@@ -52,20 +57,8 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
     @SneakyThrows
     public Resource getResourceFromRequest(HttpServletRequest request, long startIndex, long rangeContentLength) {
         String relativePath = this.getRelativePathFromRequest(request);
-        if (this.cloud.enabled()) {
-            return this.cloud.getResource(relativePath, startIndex, rangeContentLength);
-        }
-        var file = new File(this.getRootPath(), relativePath);
-        if (file.isDirectory()) {
-            var jsonString = this.objectMapper.writeValueAsString(getChildFileNameListFromDirectory(file));
-            var jsonBytes = jsonString.getBytes(StandardCharsets.UTF_8);
-            var bytes = ArrayUtils.toPrimitive(
-                    JinqStream.from(Lists.newArrayList(ArrayUtils.toObject(jsonBytes))).skip(startIndex)
-                            .limit(rangeContentLength)
-                            .toList().toArray(new Byte[]{}));
-            return new ByteArrayResource(bytes);
-        }
-        return new RangeFileSystemResource(file, startIndex, rangeContentLength);
+        var cacheKey = this.objectMapper.writeValueAsString(new Object[]{relativePath, startIndex, rangeContentLength});
+        return caffeineLoadCacheOfGetResourceFromRequestForRange.get(cacheKey).get();
     }
 
     private List<String> getChildFileNameListFromDirectory(File file) {
@@ -85,5 +78,26 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
             return new ByteArrayResource(jsonBytes);
         }
         return new RandomAccessFileSystemResource(file);
+    }
+
+    private Resource getResourceFromRequestForRangeForCache(String cacheKey) {
+        var jsonNodeTree = this.objectMapper.readTree(cacheKey);
+        var relativePath = jsonNodeTree.get(0).asString();
+        var startIndex = jsonNodeTree.get(1).asLong();
+        var rangeContentLength = jsonNodeTree.get(2).asLong();
+        if (this.cloud.enabled()) {
+            return this.cloud.getResource(relativePath, startIndex, rangeContentLength);
+        }
+        var file = new File(this.getRootPath(), relativePath);
+        if (file.isDirectory()) {
+            var jsonString = this.objectMapper.writeValueAsString(getChildFileNameListFromDirectory(file));
+            var jsonBytes = jsonString.getBytes(StandardCharsets.UTF_8);
+            var bytes = ArrayUtils.toPrimitive(
+                    JinqStream.from(Lists.newArrayList(ArrayUtils.toObject(jsonBytes))).skip(startIndex)
+                            .limit(rangeContentLength)
+                            .toList().toArray(new Byte[]{}));
+            return new ByteArrayResource(bytes);
+        }
+        return new RangeFileSystemResource(file, startIndex, rangeContentLength);
     }
 }

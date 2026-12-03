@@ -6,7 +6,6 @@ import java.util.concurrent.TimeUnit;
 
 import cn.hutool.core.util.HexUtil;
 import cn.hutool.core.util.ObjectUtil;
-import org.apache.hc.core5.net.URIBuilder;
 import org.apache.tika.Tika;
 import org.jinq.orm.stream.JinqStream;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,8 +34,8 @@ public class ResourceHttpHeadersUtil {
     @Autowired
     private Storage storage;
 
-    private String boundary = MimeTypeUtils.generateMultipartBoundaryString();
-    private Tika tika = new Tika();
+    private final String boundary = MimeTypeUtils.generateMultipartBoundaryString();
+    private final Tika tika = new Tika();
 
     public void setContentRangeIfNeed(HttpServletRequest request, HttpHeaders httpHeaders, long totalContentLength) {
         var rangeList = this.getRangeList(request);
