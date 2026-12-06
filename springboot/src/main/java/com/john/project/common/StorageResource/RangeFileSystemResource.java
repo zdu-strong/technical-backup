@@ -10,9 +10,9 @@ import lombok.SneakyThrows;
 
 public class RangeFileSystemResource extends FileSystemResource {
 
-    private long rangeContentLength;
-    private File file;
-    private long startIndex;
+    private final long rangeContentLength;
+    private final File file;
+    private final long startIndex;
 
     public RangeFileSystemResource(File file, long startIndex, long rangeContentLength) {
         super(file);

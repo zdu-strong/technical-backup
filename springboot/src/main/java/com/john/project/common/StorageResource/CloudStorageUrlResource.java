@@ -5,7 +5,7 @@ import org.springframework.core.io.UrlResource;
 
 public class CloudStorageUrlResource extends UrlResource {
 
-	private long contentLength;
+	private final long contentLength;
 
 	public CloudStorageUrlResource(URL url, long contentLength) {
 		super(url);

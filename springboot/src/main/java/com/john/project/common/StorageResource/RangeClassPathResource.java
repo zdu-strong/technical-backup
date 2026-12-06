@@ -6,8 +6,8 @@ import org.springframework.core.io.ClassPathResource;
 import lombok.SneakyThrows;
 
 public class RangeClassPathResource extends ClassPathResource {
-    private long startIndex;
-    private long rangeContentLength;
+    private final long startIndex;
+    private final long rangeContentLength;
 
     public RangeClassPathResource(String path, long startIndex, long rangeContentLength) {
         super(path);

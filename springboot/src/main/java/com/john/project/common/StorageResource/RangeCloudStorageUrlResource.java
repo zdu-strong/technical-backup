@@ -11,8 +11,8 @@ import org.springframework.util.ResourceUtils;
 import lombok.SneakyThrows;
 
 public class RangeCloudStorageUrlResource extends UrlResource {
-    private long startIndex;
-    private long rangeContentLength;
+    private final long startIndex;
+    private final long rangeContentLength;
 
     public RangeCloudStorageUrlResource(URL url, long startIndex, long rangeContentLength) {
         super(url);
