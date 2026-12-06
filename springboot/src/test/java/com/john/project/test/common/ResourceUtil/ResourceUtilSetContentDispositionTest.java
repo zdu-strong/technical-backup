@@ -30,7 +30,7 @@ public class ResourceUtilSetContentDispositionTest extends BaseTest {
 
     @BeforeEach
     public void beforeEach() {
-        httpHeaders = new HttpHeaders();
+        this.httpHeaders = new HttpHeaders();
         var storageFileModel = this.storage
                 .storageResource(new ClassPathResource("image/default.jpg"));
         this.request.setRequestURI(storageFileModel.getRelativeUrl());

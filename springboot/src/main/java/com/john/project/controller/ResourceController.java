@@ -1,5 +1,6 @@
 package com.john.project.controller;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -23,27 +24,27 @@ public class ResourceController extends BaseController {
     @GetMapping("/resource/**/*")
     @SneakyThrows
     public ResponseEntity<?> getResource() {
-        var resource = this.storage.getResourceFromRequest(request);
-        var totalContentLength = resource.contentLength();
-
-        this.resourceHttpHeadersUtil.checkIsCorrectRangeIfNeed(request, totalContentLength);
+        this.resourceHttpHeadersUtil.checkIsCorrectRangeIfNeed(request);
 
         HttpHeaders httpHeaders = new HttpHeaders();
         this.resourceHttpHeadersUtil.setETag(request, httpHeaders);
         this.resourceHttpHeadersUtil.setCacheControl(httpHeaders);
         this.resourceHttpHeadersUtil.setContentType(request, httpHeaders);
-        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders, totalContentLength);
+        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders);
         this.resourceHttpHeadersUtil.setContentDisposition(request, httpHeaders, ContentDisposition.inline());
-        this.resourceHttpHeadersUtil.setContentRangeIfNeed(request, httpHeaders, totalContentLength);
+        this.resourceHttpHeadersUtil.setContentRangeIfNeed(request, httpHeaders);
 
-        if (httpHeaders.getETag().equals(this.request.getHeader(HttpHeaders.IF_NONE_MATCH))) {
+        if (StringUtils.equals(httpHeaders.getETag(), this.request.getHeader(HttpHeaders.IF_NONE_MATCH))) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).headers(httpHeaders).build();
         }
 
         if (!this.resourceHttpHeadersUtil.getRangeList(request).isEmpty()) {
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).headers(httpHeaders)
-                    .body(this.resourceHttpHeadersUtil.getResourceFromRequest(request, totalContentLength));
+            var resource = this.resourceHttpHeadersUtil.getResourceByRangeFromRequest(request);
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                    .headers(httpHeaders)
+                    .body(resource);
         } else {
+            var resource = this.storage.getResourceFromRequest(request);
             return ResponseEntity.ok().headers(httpHeaders).body(resource);
         }
     }
@@ -51,27 +52,28 @@ public class ResourceController extends BaseController {
     @GetMapping("/download/resource/**/*")
     @SneakyThrows
     public ResponseEntity<?> downloadResource() {
-        var resource = this.storage.getResourceFromRequest(request);
-        var totalContentLength = resource.contentLength();
-
-        this.resourceHttpHeadersUtil.checkIsCorrectRangeIfNeed(request, totalContentLength);
+        this.resourceHttpHeadersUtil.checkIsCorrectRangeIfNeed(request);
 
         HttpHeaders httpHeaders = new HttpHeaders();
         this.resourceHttpHeadersUtil.setETag(request, httpHeaders);
         this.resourceHttpHeadersUtil.setCacheControl(httpHeaders);
         this.resourceHttpHeadersUtil.setContentType(request, httpHeaders);
-        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders, totalContentLength);
+        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders);
         this.resourceHttpHeadersUtil.setContentDisposition(request, httpHeaders, ContentDisposition.attachment());
-        this.resourceHttpHeadersUtil.setContentRangeIfNeed(request, httpHeaders, totalContentLength);
+        this.resourceHttpHeadersUtil.setContentRangeIfNeed(request, httpHeaders);
 
-        if (httpHeaders.getETag().equals(this.request.getHeader(HttpHeaders.IF_NONE_MATCH))) {
+
+        if (StringUtils.equals(httpHeaders.getETag(), this.request.getHeader(HttpHeaders.IF_NONE_MATCH))) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).headers(httpHeaders).build();
         }
 
         if (!this.resourceHttpHeadersUtil.getRangeList(request).isEmpty()) {
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).headers(httpHeaders)
-                    .body(this.resourceHttpHeadersUtil.getResourceFromRequest(request, totalContentLength));
+            var resource = this.resourceHttpHeadersUtil.getResourceByRangeFromRequest(request);
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                    .headers(httpHeaders)
+                    .body(resource);
         } else {
+            var resource = this.storage.getResourceFromRequest(request);
             return ResponseEntity.ok().headers(httpHeaders).body(resource);
         }
     }

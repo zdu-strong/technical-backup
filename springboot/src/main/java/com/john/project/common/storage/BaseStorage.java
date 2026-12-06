@@ -5,6 +5,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -114,7 +115,15 @@ public abstract class BaseStorage {
     @SneakyThrows
     public String getRelativePathFromRequest(HttpServletRequest request) {
         var requestURI = request.getRequestURI();
-        return this.caffeineLoadCacheOfGetRelativePathFromRequest.get(requestURI).get();
+        try {
+            return this.caffeineLoadCacheOfGetRelativePathFromRequest.get(requestURI).get();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof ResponseStatusException) {
+                throw e.getCause();
+            } else {
+                throw e;
+            }
+        }
     }
 
     @SneakyThrows

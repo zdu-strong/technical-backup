@@ -37,9 +37,11 @@ public class ResourceHttpHeadersUtil {
     private final String boundary = MimeTypeUtils.generateMultipartBoundaryString();
     private final Tika tika = new Tika();
 
-    public void setContentRangeIfNeed(HttpServletRequest request, HttpHeaders httpHeaders, long totalContentLength) {
+    @SneakyThrows
+    public void setContentRangeIfNeed(HttpServletRequest request, HttpHeaders httpHeaders) {
         var rangeList = this.getRangeList(request);
         if (ObjectUtil.equals(rangeList.size(), 1)) {
+            var totalContentLength = this.storage.getResourceFromRequest(request).contentLength();
             var range = JinqStream.from(rangeList).getOnlyValue();
             var start = range.getRangeStart(totalContentLength);
             var end = range.getRangeEnd(totalContentLength);
@@ -77,10 +79,11 @@ public class ResourceHttpHeadersUtil {
     }
 
     @SneakyThrows
-    public void setContentLength(HttpServletRequest request, HttpHeaders httpHeaders, long totalContentLength) {
+    public void setContentLength(HttpServletRequest request, HttpHeaders httpHeaders) {
+        var totalContentLength = this.storage.getResourceFromRequest(request).contentLength();
         var rangeList = this.getRangeList(request);
         if (rangeList.size() > 1) {
-            long contentLength = this.getResourceFromRequest(request, totalContentLength).contentLength();
+            long contentLength = this.getResourceByRangeFromRequest(request).contentLength();
             httpHeaders.setContentLength(contentLength);
         } else if (ObjectUtil.equals(rangeList.size(), 1)) {
             var range = JinqStream.from(rangeList).getOnlyValue();
@@ -108,7 +111,8 @@ public class ResourceHttpHeadersUtil {
     }
 
     @SneakyThrows
-    public Resource getResourceFromRequest(HttpServletRequest request, long totalContentLength) {
+    public Resource getResourceByRangeFromRequest(HttpServletRequest request) {
+        var totalContentLength = this.storage.getResourceFromRequest(request).contentLength();
         var rangeList = this.getRangeList(request);
         if (rangeList.size() > 1) {
             String fileName = this.storage.getFileNameFromRequest(request);
@@ -149,7 +153,8 @@ public class ResourceHttpHeadersUtil {
         }
     }
 
-    public void checkIsCorrectRangeIfNeed(HttpServletRequest request, long totalContentLength) {
+    @SneakyThrows
+    public void checkIsCorrectRangeIfNeed(HttpServletRequest request) {
         List<HttpRange> rangeList;
         try {
             rangeList = this.getRangeList(request);
@@ -158,6 +163,7 @@ public class ResourceHttpHeadersUtil {
         }
 
         if (!rangeList.isEmpty()) {
+            var totalContentLength = this.storage.getResourceFromRequest(request).contentLength();
             for (var range : rangeList) {
                 var start = range.getRangeStart(totalContentLength);
                 var end = range.getRangeEnd(totalContentLength);

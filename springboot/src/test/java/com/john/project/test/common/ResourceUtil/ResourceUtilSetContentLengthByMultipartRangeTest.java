@@ -2,6 +2,7 @@ package com.john.project.test.common.ResourceUtil;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,14 +20,14 @@ public class ResourceUtilSetContentLengthByMultipartRangeTest extends BaseTest {
     @Test
     @SneakyThrows
     public void test() {
-        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders, resource.contentLength());
+        this.resourceHttpHeadersUtil.setContentLength(request, httpHeaders);
         assertEquals(9287, resource.contentLength());
         assertTrue(this.httpHeaders.getContentLength() > 300);
     }
 
     @BeforeEach
     public void beforeEach() {
-        httpHeaders = new HttpHeaders();
+        this.httpHeaders = new HttpHeaders();
         var resource = new ClassPathResource("image/default.jpg");
         var storageFileModel = this.storage.storageResource(resource);
         var request = new MockHttpServletRequest();
