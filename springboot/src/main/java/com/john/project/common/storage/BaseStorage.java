@@ -71,7 +71,8 @@ public abstract class BaseStorage {
 
     private final AsyncLoadingCache<String, String> caffeineLoadCacheOfGetRelativePathFromRequest = Caffeine.newBuilder()
             .executor(Executors.newVirtualThreadPerTaskExecutor())
-            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .expireAfterWrite(2, TimeUnit.SECONDS)
+            .refreshAfterWrite(1, TimeUnit.SECONDS)
             .buildAsync(this::getRelativePathFromRequestForCache);
 
     public String getRootPath() {

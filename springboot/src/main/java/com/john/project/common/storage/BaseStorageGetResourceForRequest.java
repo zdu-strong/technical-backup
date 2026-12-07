@@ -25,12 +25,14 @@ public abstract class BaseStorageGetResourceForRequest extends BaseStorageDelete
 
     private final AsyncLoadingCache<String, Resource> caffeineLoadCacheOfGetResourceFromRequest = Caffeine.newBuilder()
             .executor(Executors.newVirtualThreadPerTaskExecutor())
-            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .expireAfterWrite(2, TimeUnit.SECONDS)
+            .refreshAfterWrite(1, TimeUnit.SECONDS)
             .buildAsync(this::getResourceFromRequestForCache);
 
     private final AsyncLoadingCache<String, Resource> caffeineLoadCacheOfGetResourceFromRequestForRange = Caffeine.newBuilder()
             .executor(Executors.newVirtualThreadPerTaskExecutor())
-            .expireAfterWrite(1, TimeUnit.SECONDS)
+            .expireAfterWrite(2, TimeUnit.SECONDS)
+            .refreshAfterWrite(1, TimeUnit.SECONDS)
             .buildAsync(this::getResourceFromRequestForRangeForCache);
 
     /**
