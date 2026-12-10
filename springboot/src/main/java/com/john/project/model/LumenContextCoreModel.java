@@ -9,12 +9,10 @@ import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
 import org.jinq.orm.stream.JinqStream;
-import org.jinq.tuples.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
@@ -126,7 +124,6 @@ public class LumenContextCoreModel {
     private LumenCcuBalanceModel getCcuBalanceBeGenerate(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput) {
         var sourceCurrencyBalance = getCurrencyBalance(sourceCurrency);
         var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
-        var sourceCcuBalance = getCcuBalance(sourceCurrency);
         var targetCcuBalance = getCcuBalance(targetCurrency);
         var totalCcuBalance = getTotalCcuBalance();
         var obtainSourceCcuBalance = BigDecimal.ZERO;
