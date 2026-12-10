@@ -36,8 +36,8 @@ public class LumenInjectRareCurrencyTest extends BaseTest {
                 ))
                 .sumBigDecimal(s -> s);
         var obtainJapanCurrencyBalance = this.lumenContext.withdrawal(this.lumenContext.getJapan(), result);
-        assertTrue(ObjectUtil.equals(new BigDecimal("173.078809"), result));
-        assertTrue(ObjectUtil.equals(new BigDecimal("633805.345913"), obtainJapanCurrencyBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("99.999999"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("499999.997499"), obtainJapanCurrencyBalance));
     }
 
     @BeforeEach

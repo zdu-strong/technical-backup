@@ -20,8 +20,8 @@ public class LumenInjectPairTwiceTest extends BaseTest {
         var obtainCCUOfSecond = this.lumenContext.inject(this.lumenContext.getUsd(), new BigDecimal(150));
         var totalCCU = obtainCCUOfFirst.add(obtainCCUOfSecond);
         assertTrue(ObjectUtil.equals(new BigDecimal("100"), obtainCCUOfFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("150.000000"), obtainCCUOfSecond));
-        assertTrue(ObjectUtil.equals(new BigDecimal("250.000000"), totalCCU));
+        assertTrue(ObjectUtil.equals(new BigDecimal("75.000000"), obtainCCUOfSecond));
+        assertTrue(ObjectUtil.equals(new BigDecimal("175.000000"), totalCCU));
     }
 
     @BeforeEach
