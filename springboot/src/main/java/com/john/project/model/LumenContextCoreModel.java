@@ -102,16 +102,6 @@ public class LumenContextCoreModel {
         return balance.getUsdCcuBalance().add(balance.getJapanCcuBalance());
     }
 
-    public BigDecimal getUsdCcuBalance() {
-        var balance = this.combineBalance();
-        return balance.getUsdCcuBalance();
-    }
-
-    public BigDecimal getJapanCcuBalance() {
-        var balance = this.combineBalance();
-        return balance.getJapanCcuBalance();
-    }
-
     private LumenCcuBalanceModel getCcuBalanceBeGenerate(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput) {
         var sourceCurrencyBalance = getCurrencyBalance(sourceCurrency);
         var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
@@ -254,6 +244,16 @@ public class LumenContextCoreModel {
         }
     }
 
+    private BigDecimal getUsdCcuBalance() {
+        var balance = this.combineBalance();
+        return balance.getUsdCcuBalance();
+    }
+
+    private BigDecimal getJapanCcuBalance() {
+        var balance = this.combineBalance();
+        return balance.getJapanCcuBalance();
+    }
+
     private BigDecimal getCcuBalance(LumenCurrencyModel lumenCurrencyModel) {
         if (ObjectUtil.equals(usd.getId(), lumenCurrencyModel.getId())) {
             return getUsdCcuBalance();
@@ -285,12 +285,6 @@ public class LumenContextCoreModel {
 
     private void checkSourceCurrencyBalanceGreaterOrEqualZero(BigDecimal sourceCurrencyBalance) {
         if (NumberUtil.isLess(sourceCurrencyBalance, BigDecimal.ZERO)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "balance must greater than 0");
-        }
-    }
-
-    private void checkSourceCcuBalanceGreaterOrEqualZero(BigDecimal sourceCcuBalance) {
-        if (NumberUtil.isLess(sourceCcuBalance, BigDecimal.ZERO)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "balance must greater than 0");
         }
     }
