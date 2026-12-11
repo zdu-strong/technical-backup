@@ -147,8 +147,7 @@ public class LumenContextCoreModel {
             var totalCcuBalanceSecond = totalCcuBalance
                     .add(obtainSourceCcuBalance)
                     .add(obtainTargetCcuBalance);
-            var ccuBalanceOfBase = targetCcuBalance.add(obtainTargetCcuBalance)
-                    .min(totalCcuBalanceSecond.divide(BigDecimal.TWO, 6, RoundingMode.FLOOR));
+            var ccuBalanceOfBase = targetCcuBalance.add(obtainTargetCcuBalance);
             var surplusCcuBalance = ccuBalanceOfBase.multiply(new BigDecimal(3))
                     .subtract(totalCcuBalanceSecond)
                     .max(BigDecimal.ZERO);

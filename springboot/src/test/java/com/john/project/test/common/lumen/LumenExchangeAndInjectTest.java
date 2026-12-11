@@ -22,10 +22,10 @@ public class LumenExchangeAndInjectTest extends BaseTest {
         var japanCurrencyBalance = this.lumenContext.getJapanCurrencyBalance();
         var totalCcuBalance = this.lumenContext.getTotalCcuBalance();
         assertTrue(ObjectUtil.equals(new BigDecimal("33.333333"), obtainJapanCurrencyBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("70.588235"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("95.999999"), result));
         assertTrue(ObjectUtil.equals(new BigDecimal("200"), usdCurrencyBalance));
         assertTrue(ObjectUtil.equals(new BigDecimal("200"), japanCurrencyBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("270.588235"), totalCcuBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("295.999999"), totalCcuBalance));
     }
 
     @BeforeEach
