@@ -45,6 +45,7 @@ public class LumenContextCoreModel {
 
         checkLumenCcuBalance();
         checkCcuBalanceGreaterThanOrEqualZero(ccuBalance);
+        checkCcuBalanceGreaterThanOrEqualTotalCcuBalance(ccuBalance, totalCcuBalance);
 
         var obtainUsdCurrencyBalance = usdCurrencyBalance.multiply(ccuBalance).divide(totalCcuBalance, 6, RoundingMode.FLOOR);
         var obtainJapanCurrencyBalance = japanCurrencyBalance.multiply(ccuBalance).divide(totalCcuBalance, 6, RoundingMode.FLOOR);
@@ -70,11 +71,12 @@ public class LumenContextCoreModel {
 
     public BigDecimal withdrawal(LumenCurrencyModel targetCurrency, BigDecimal ccuBalance) {
         var sourceCurrency = getTargetCurrency(targetCurrency);
+        var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
         var totalCcuBalance = getTotalCcuBalance();
-        var targetCurrencyBalance = ObjectUtil.equals(usd.getId(), targetCurrency.getId()) ? getUsdCurrencyBalance() : getJapanCurrencyBalance();
 
         checkLumenCcuBalance();
         checkCcuBalanceGreaterThanOrEqualZero(ccuBalance);
+        checkCcuBalanceGreaterThanOrEqualTotalCcuBalance(ccuBalance, totalCcuBalance);
 
         if (NumberUtil.equals(ccuBalance, BigDecimal.ZERO)) {
             return BigDecimal.ZERO;
@@ -151,11 +153,11 @@ public class LumenContextCoreModel {
             var surplusCcuBalance = ccuBalanceOfBase.multiply(new BigDecimal(3))
                     .subtract(totalCcuBalanceSecond)
                     .max(BigDecimal.ZERO);
-            var obtainTargetCcuBalanceFourth = surplusCcuBalance
+            var obtainTargetCcuBalanceThird = surplusCcuBalance
                     .multiply(obtainTargetCcuBalanceSecond)
                     .divide(surplusCcuBalance
                             .add(obtainTargetCcuBalanceSecond), 6, RoundingMode.FLOOR);
-            obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceFourth);
+            obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceThird);
         }
 
         return getLumenCcuBalanceModel(sourceCurrency, sourceCurrencyBalanceForInput, targetCurrency, targetCurrencyBalanceForInput, obtainSourceCcuBalance, obtainTargetCcuBalance);
@@ -272,7 +274,10 @@ public class LumenContextCoreModel {
         if (NumberUtil.isLess(withdrawalCcuBalance, BigDecimal.ZERO)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "balance cannot less than 0");
         }
-        if (NumberUtil.isLess(getTotalCcuBalance(), withdrawalCcuBalance)) {
+    }
+
+    private void checkCcuBalanceGreaterThanOrEqualTotalCcuBalance(BigDecimal withdrawalCcuBalance, BigDecimal totalCcuBalance) {
+        if (NumberUtil.isLess(totalCcuBalance, withdrawalCcuBalance)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "balance cannot less than 0");
         }
     }
