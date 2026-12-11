@@ -39,7 +39,6 @@ public class LumenContextCoreModel {
 
     @SneakyThrows
     public LumenCcuBalanceModel withdrawalPair(BigDecimal ccuBalance) {
-        var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
         var usdCurrencyBalance = getUsdCurrencyBalance();
         var japanCurrencyBalance = getJapanCurrencyBalance();
         var totalCcuBalance = getTotalCcuBalance();
@@ -53,12 +52,7 @@ public class LumenContextCoreModel {
         var lumenCcuBalanceModel = this.getLumenCcuBalanceModel(usd, obtainUsdCurrencyBalance.negate(), japan, obtainJapanCurrencyBalance.negate(), ccuBalance.negate());
         this.addCcuToList(lumenCcuBalanceModel);
 
-        var obtainLumenCcuBalance = new LumenCcuBalanceModel()
-                .setId(uuidUtil.v4())
-                .setUsdCurrencyBalance(obtainUsdCurrencyBalance)
-                .setJapanCurrencyBalance(obtainJapanCurrencyBalance)
-                .setUsdCcuBalance(lumenCcuBalanceModel.getUsdCcuBalance())
-                .setJapanCcuBalance(lumenCcuBalanceModel.getJapanCcuBalance());
+        var obtainLumenCcuBalance = getLumenCcuBalanceModel(usd, obtainUsdCurrencyBalance, japan, obtainJapanCurrencyBalance, lumenCcuBalanceModel.getUsdCcuBalance(), lumenCcuBalanceModel.getJapanCcuBalance());
         return obtainLumenCcuBalance;
     }
 
@@ -86,10 +80,7 @@ public class LumenContextCoreModel {
             return BigDecimal.ZERO;
         }
 
-        var obtainTargetCurrencyBalanceFirst = targetCurrencyBalance.multiply(ccuBalance).divide(ccuBalance.add(totalCcuBalance.divide(BigDecimal.TWO, 6, RoundingMode.FLOOR)), 6, RoundingMode.FLOOR);
-        var obtainTargetCurrencyBalanceSecond = targetCurrencyBalance.multiply(ccuBalance).multiply(BigDecimal.TWO).divide(ccuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
-        var obtainTargetCurrencyBalance = obtainTargetCurrencyBalanceFirst.max(obtainTargetCurrencyBalanceSecond);
-
+        var obtainTargetCurrencyBalance = targetCurrencyBalance.multiply(ccuBalance).multiply(BigDecimal.TWO).divide(ccuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
         var lumenCcuBalanceModel = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), ccuBalance.negate());
         this.addCcuToList(lumenCcuBalanceModel);
 
@@ -220,8 +211,6 @@ public class LumenContextCoreModel {
     private LumenCcuBalanceModel getLumenCcuBalanceModel(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput, BigDecimal obtainSourceCcuBalance, BigDecimal obtainTargetCcuBalance) {
         var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
         var isUsdOfSourceFirstCurrency = ObjectUtil.equals(usd.getId(), sourceCurrency.getId());
-        checkSourceCcuBalanceGreaterOrEqualZero(obtainSourceCcuBalance);
-        checkSourceCcuBalanceGreaterOrEqualZero(obtainTargetCcuBalance);
         return new LumenCcuBalanceModel()
                 .setId(uuidUtil.v4())
                 .setUsdCurrencyBalance(isUsdOfSourceFirstCurrency ? sourceCurrencyBalanceForInput : targetCurrencyBalanceForInput)
@@ -231,17 +220,17 @@ public class LumenContextCoreModel {
     }
 
     private void addCcuToList(LumenCcuBalanceModel lumenCcuBalanceModel) {
-        var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
         var isNegativeCcuBalance = NumberUtil.isLess(lumenCcuBalanceModel.getUsdCcuBalance(), BigDecimal.ZERO)
                 || NumberUtil.isLess(lumenCcuBalanceModel.getJapanCcuBalance(), BigDecimal.ZERO);
 
-        ccuBalanceList.add(new LumenCcuBalanceModel()
-                .setId(uuidUtil.v4())
-                .setUsdCurrencyBalance(lumenCcuBalanceModel.getUsdCurrencyBalance())
-                .setJapanCurrencyBalance(lumenCcuBalanceModel.getJapanCurrencyBalance())
-                .setUsdCcuBalance(isNegativeCcuBalance ? lumenCcuBalanceModel.getUsdCcuBalance() : lumenCcuBalanceModel.getJapanCcuBalance())
-                .setJapanCcuBalance(isNegativeCcuBalance ? lumenCcuBalanceModel.getJapanCcuBalance() : lumenCcuBalanceModel.getUsdCcuBalance())
-        );
+        ccuBalanceList.add(getLumenCcuBalanceModel(
+                usd,
+                lumenCcuBalanceModel.getUsdCurrencyBalance(),
+                japan,
+                lumenCcuBalanceModel.getJapanCurrencyBalance(),
+                isNegativeCcuBalance ? lumenCcuBalanceModel.getUsdCcuBalance() : lumenCcuBalanceModel.getJapanCcuBalance(),
+                isNegativeCcuBalance ? lumenCcuBalanceModel.getJapanCcuBalance() : lumenCcuBalanceModel.getUsdCcuBalance()
+        ));
         checkLumenCcuBalance();
     }
 
@@ -274,14 +263,15 @@ public class LumenContextCoreModel {
     }
 
     private LumenCcuBalanceModel combineBalance() {
-        var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
-        var balance = new LumenCcuBalanceModel()
-                .setId(uuidUtil.v4())
-                .setUsdCurrencyBalance(Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getUsdCurrencyBalance())).orElse(BigDecimal.ZERO))
-                .setJapanCurrencyBalance(Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getJapanCurrencyBalance())).orElse(BigDecimal.ZERO))
-                .setUsdCcuBalance(Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getUsdCcuBalance())).orElse(BigDecimal.ZERO))
-                .setJapanCcuBalance(Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getJapanCcuBalance())).orElse(BigDecimal.ZERO));
-        return balance;
+        var lumenCcuBalanceModel = getLumenCcuBalanceModel(
+                usd,
+                Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getUsdCurrencyBalance())).orElse(BigDecimal.ZERO),
+                japan,
+                Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getJapanCurrencyBalance())).orElse(BigDecimal.ZERO),
+                Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getUsdCcuBalance())).orElse(BigDecimal.ZERO),
+                Optional.ofNullable(JinqStream.from(ccuBalanceList).sumBigDecimal(s -> s.getJapanCcuBalance())).orElse(BigDecimal.ZERO)
+        );
+        return lumenCcuBalanceModel;
     }
 
     private void checkCcuBalanceGreaterThanOrEqualZero(BigDecimal withdrawalCcuBalance) {
