@@ -27,7 +27,7 @@ public class LumenWithdrawalRehydrateCentralCoinTest extends BaseTest {
         assertTrue(ObjectUtil.equals(new BigDecimal("1.900000"), ratioFirst));
         assertTrue(ObjectUtil.equals(new BigDecimal("1.920545"), ratioSecond));
         assertTrue(ObjectUtil.equals(new BigDecimal("1.941091"), ratioThird));
-        assertTrue(ObjectUtil.equals(new BigDecimal("1.961408"), ratioFourth));
+        assertTrue(ObjectUtil.equals(new BigDecimal("1.961623"), ratioFourth));
     }
 
     @BeforeEach

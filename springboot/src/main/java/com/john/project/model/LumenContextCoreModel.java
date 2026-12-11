@@ -151,16 +151,10 @@ public class LumenContextCoreModel {
             var surplusCcuBalance = ccuBalanceOfBase.multiply(new BigDecimal(3))
                     .subtract(totalCcuBalanceSecond)
                     .max(BigDecimal.ZERO);
-            var targetCurrencyBalanceForInputSecond = targetCurrencyBalanceForInput
-                    .multiply(obtainTargetCcuBalanceSecond)
-                    .divide(obtainTargetCcuBalanceFirst, 6, RoundingMode.FLOOR);
-            var obtainTargetCcuBalanceThird = targetCurrencyBalanceForInputSecond
-                    .multiply(targetCcuBalance.add(obtainTargetCcuBalance))
-                    .divide(targetCurrencyBalance.add(targetCurrencyBalanceForInput).subtract(targetCurrencyBalanceForInputSecond), 6, RoundingMode.FLOOR);
             var obtainTargetCcuBalanceFourth = surplusCcuBalance
-                    .multiply(obtainTargetCcuBalanceThird)
+                    .multiply(obtainTargetCcuBalanceSecond)
                     .divide(surplusCcuBalance
-                            .add(obtainTargetCcuBalanceThird), 6, RoundingMode.FLOOR);
+                            .add(obtainTargetCcuBalanceSecond), 6, RoundingMode.FLOOR);
             obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceFourth);
         }
 
