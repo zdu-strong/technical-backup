@@ -30,17 +30,17 @@ public class LumenInjectCurbScarceCurrencyTest extends BaseTest {
         var japanCurrencyBalance = this.lumenContext.getJapanCurrencyBalance();
         var totalCcuBalance = this.lumenContext.getTotalCcuBalance();
         var obtainCcuBalanceFirstRatio = obtainCcuBalanceFirst.divide(this.initialUsdCurrencyBalance, 6, RoundingMode.FLOOR);
-        assertTrue(ObjectUtil.equals(new BigDecimal("333333333.333333"), obtainCcuBalanceFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("0.333333"), obtainCcuBalanceFirstRatio));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58323.126785"), obtainCcuBalanceSecond));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58321.667887"), obtainCcuBalanceThird));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58320.209098"), obtainCcuBalanceFourth));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58318.750419"), obtainCcuBalanceFifth));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58317.291849"), obtainCcuBalanceSixth));
-        assertTrue(ObjectUtil.equals(new BigDecimal("58315.833388"), obtainCcuBalanceSeventh));
+        assertTrue(ObjectUtil.equals(new BigDecimal("500000000.000000"), obtainCcuBalanceFirst));
+        assertTrue(ObjectUtil.equals(new BigDecimal("0.500000"), obtainCcuBalanceFirstRatio));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15624.511734"), obtainCcuBalanceSecond));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15622.851785"), obtainCcuBalanceThird));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15621.192115"), obtainCcuBalanceFourth));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15619.532722"), obtainCcuBalanceFifth));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15617.873606"), obtainCcuBalanceSixth));
+        assertTrue(ObjectUtil.equals(new BigDecimal("15616.214768"), obtainCcuBalanceSeventh));
         assertTrue(ObjectUtil.equals(new BigDecimal("2000600000"), usdCurrencyBalance));
         assertTrue(ObjectUtil.equals(new BigDecimal("1000000000000"), japanCurrencyBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("2333683250.212759"), totalCcuBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("2500093722.176730"), totalCcuBalance));
     }
 
     @BeforeEach

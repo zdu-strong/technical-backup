@@ -148,8 +148,8 @@ public class LumenContextCoreModel {
         // Calculate the portion of CCU that is ready for immediate use.
         var obtainTargetCcuBalanceThird = BigDecimal.ZERO;
         if (NumberUtil.isGreater(obtainTargetCcuBalanceSecond, BigDecimal.ZERO)) {
-            var obtainTargetCcuBalanceFourth = targetCcuBalance.add(obtainSourceCcuBalance)
-                    .subtract(sourceCcuBalance.add(obtainTargetCcuBalance))
+            var obtainTargetCcuBalanceFourth = sourceCcuBalance.add(obtainSourceCcuBalance)
+                    .subtract(targetCcuBalance.add(obtainTargetCcuBalance))
                     .max(BigDecimal.ZERO)
                     .min(obtainTargetCcuBalanceSecond);
             obtainTargetCcuBalanceThird = obtainTargetCcuBalanceSecond.subtract(obtainTargetCcuBalanceFourth);
@@ -161,16 +161,23 @@ public class LumenContextCoreModel {
             var totalCcuBalanceSecond = totalCcuBalance
                     .add(obtainSourceCcuBalance)
                     .add(obtainTargetCcuBalance);
-            var ccuBalanceOfBase = targetCcuBalance.add(obtainSourceCcuBalance);
-            var surplusCcuBalance = ccuBalanceOfBase.multiply(new BigDecimal(3))
-                    .subtract(totalCcuBalanceSecond)
-                    .divide(BigDecimal.TWO, 6, RoundingMode.FLOOR)
-                    .max(BigDecimal.ZERO);
-            var obtainTargetCcuBalanceFifth = surplusCcuBalance
-                    .multiply(obtainTargetCcuBalanceThird)
-                    .divide(surplusCcuBalance
-                            .add(obtainTargetCcuBalanceThird), 6, RoundingMode.FLOOR);
-            obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceFifth);
+            var ccuBalanceOfBase = sourceCcuBalance.add(obtainSourceCcuBalance);
+            if (NumberUtil.isLess(totalCcuBalanceSecond, ccuBalanceOfBase.multiply(new BigDecimal(3)))) {
+                var obtainTargetCcuBalanceFifth = ccuBalanceOfBase.multiply(ccuBalanceOfBase)
+                        .divide(ccuBalanceOfBase
+                                        .multiply(new BigDecimal(3))
+                                        .subtract(totalCcuBalanceSecond),
+                                6, RoundingMode.FLOOR)
+                        .add(obtainTargetCcuBalanceThird);
+                var obtainTargetCcuBalanceSixth = ccuBalanceOfBase
+                        .multiply(new BigDecimal(3))
+                        .multiply(obtainTargetCcuBalanceFifth)
+                        .subtract(ccuBalanceOfBase.multiply(ccuBalanceOfBase))
+                        .subtract(totalCcuBalanceSecond.multiply(obtainTargetCcuBalanceFifth))
+                        .divide(obtainTargetCcuBalanceFifth, 6, RoundingMode.FLOOR)
+                        .max(BigDecimal.ZERO);
+                obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceSixth);
+            }
         }
 
         return getLumenCcuBalanceModel(sourceCurrency, sourceCurrencyBalanceForInput, targetCurrency, targetCurrencyBalanceForInput, obtainSourceCcuBalance, obtainTargetCcuBalance);
@@ -219,16 +226,13 @@ public class LumenContextCoreModel {
     }
 
     private void addCcuToList(LumenCcuBalanceModel lumenCcuBalanceModel) {
-        var isNegativeCcuBalance = NumberUtil.isLess(lumenCcuBalanceModel.getUsdCcuBalance(), BigDecimal.ZERO)
-                || NumberUtil.isLess(lumenCcuBalanceModel.getJapanCcuBalance(), BigDecimal.ZERO);
-
         ccuBalanceList.add(getLumenCcuBalanceModel(
                 usd,
                 lumenCcuBalanceModel.getUsdCurrencyBalance(),
                 japan,
                 lumenCcuBalanceModel.getJapanCurrencyBalance(),
-                isNegativeCcuBalance ? lumenCcuBalanceModel.getUsdCcuBalance() : lumenCcuBalanceModel.getJapanCcuBalance(),
-                isNegativeCcuBalance ? lumenCcuBalanceModel.getJapanCcuBalance() : lumenCcuBalanceModel.getUsdCcuBalance()
+                lumenCcuBalanceModel.getUsdCcuBalance(),
+                lumenCcuBalanceModel.getJapanCcuBalance()
         ));
         checkLumenCcuBalance();
     }
