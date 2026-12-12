@@ -20,8 +20,8 @@ public class LumenInjectTwiceTest extends BaseTest {
         var obtainCcuOfSecond = this.lumenContext.inject(lumenContext.getJapan(), new BigDecimal(100));
         var result = obtainCcuOfFirst.add(obtainCcuOfSecond);
         assertTrue(ObjectUtil.equals(new BigDecimal("50.000000"), obtainCcuOfFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("97.619047"), obtainCcuOfSecond));
-        assertTrue(ObjectUtil.equals(new BigDecimal("147.619047"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("91.666666"), obtainCcuOfSecond));
+        assertTrue(ObjectUtil.equals(new BigDecimal("141.666666"), result));
     }
 
     @BeforeEach

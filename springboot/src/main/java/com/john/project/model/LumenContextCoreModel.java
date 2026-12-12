@@ -148,8 +148,8 @@ public class LumenContextCoreModel {
         // Calculate the portion of CCU that is ready for immediate use.
         var obtainTargetCcuBalanceThird = BigDecimal.ZERO;
         if (NumberUtil.isGreater(obtainTargetCcuBalanceSecond, BigDecimal.ZERO)) {
-            var obtainTargetCcuBalanceFourth = targetCcuBalance.add(obtainTargetCcuBalance)
-                    .subtract(sourceCcuBalance.add(obtainSourceCcuBalance))
+            var obtainTargetCcuBalanceFourth = targetCcuBalance.add(obtainSourceCcuBalance)
+                    .subtract(sourceCcuBalance.add(obtainTargetCcuBalance))
                     .max(BigDecimal.ZERO)
                     .min(obtainTargetCcuBalanceSecond);
             obtainTargetCcuBalanceThird = obtainTargetCcuBalanceSecond.subtract(obtainTargetCcuBalanceFourth);
@@ -161,7 +161,7 @@ public class LumenContextCoreModel {
             var totalCcuBalanceSecond = totalCcuBalance
                     .add(obtainSourceCcuBalance)
                     .add(obtainTargetCcuBalance);
-            var ccuBalanceOfBase = targetCcuBalance.add(obtainTargetCcuBalance);
+            var ccuBalanceOfBase = targetCcuBalance.add(obtainSourceCcuBalance);
             var surplusCcuBalance = ccuBalanceOfBase.multiply(new BigDecimal(3))
                     .subtract(totalCcuBalanceSecond)
                     .divide(BigDecimal.TWO, 6, RoundingMode.FLOOR)
