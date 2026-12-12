@@ -35,8 +35,8 @@ public class LumenExchangeStabilityTest extends BaseTest {
         var countOfStabilityExchangeToJapan = JinqStream.from(listOfExchangeToJapan)
                 .where(s -> NumberUtil.equals(new BigDecimal("50"), s.setScale(5, RoundingMode.HALF_UP)))
                 .count();
-        assertEquals(new BigDecimal("500000000000.000050"), resultTen);
-        assertEquals(new BigDecimal("0.500000"), resultOfMaxRatio);
+        assertEquals(new BigDecimal("333333333333.333266"), resultTen);
+        assertEquals(new BigDecimal("0.333333"), resultOfMaxRatio);
         assertEquals(listOfExchangeToUsd.size(), countOfStabilityExchangeToUsd);
         assertEquals(listOfExchangeToJapan.size(), countOfStabilityExchangeToJapan);
     }
