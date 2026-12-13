@@ -23,13 +23,13 @@ public class LumenInjectUnleashingLostValueTest extends BaseTest {
         var usdCurrencyBalance = this.lumenContext.getUsdCurrencyBalance();
         var japanCurrencyBalance = this.lumenContext.getJapanCurrencyBalance();
         var totalCcuBalanceSecond = this.lumenContext.getTotalCcuBalance();
-        assertTrue(ObjectUtil.equals(new BigDecimal("33.333333"), obtainJapanCurrencyBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("66.666667"), japanCurrencyBalanceBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("6.321805"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("33.455863"), obtainJapanCurrencyBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("66.544137"), japanCurrencyBalanceBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("6.335470"), result));
         assertTrue(ObjectUtil.equals(new BigDecimal("200"), usdCurrencyBalance));
         assertTrue(ObjectUtil.equals(new BigDecimal("200"), japanCurrencyBalance));
         assertTrue(ObjectUtil.equals(new BigDecimal("2.000000"), totalCcuBalanceFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("8.321805"), totalCcuBalanceSecond));
+        assertTrue(ObjectUtil.equals(new BigDecimal("8.3354700"), totalCcuBalanceSecond));
     }
 
     @BeforeEach

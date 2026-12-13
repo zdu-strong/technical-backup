@@ -27,10 +27,10 @@ public class LumenWithdrawalDehydrateCentralCoinTest extends BaseTest {
         var ratioThird = this.lumenContextDehydrate.getTotalCcuBalance().divide(this.lumenContextDehydrate.getUsdCurrencyBalance(), 6, RoundingMode.FLOOR);
         this.lumenContextDehydrate.withdrawal(this.lumenContextDehydrate.getJapan(), new BigDecimal(10));
         var ratioFourth = this.lumenContextDehydrate.getTotalCcuBalance().divide(this.lumenContextDehydrate.getUsdCurrencyBalance(), 6, RoundingMode.FLOOR);
-        assertTrue(ObjectUtil.equals(new BigDecimal("2.333333"), ratioFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("2.117647"), ratioSecond));
-        assertTrue(ObjectUtil.equals(new BigDecimal("2.117647"), ratioThird));
-        assertTrue(ObjectUtil.equals(new BigDecimal("2.017647"), ratioFourth));
+        assertTrue(ObjectUtil.equals(new BigDecimal("2.338235"), ratioFirst));
+        assertTrue(ObjectUtil.equals(new BigDecimal("2.117401"), ratioSecond));
+        assertTrue(ObjectUtil.equals(new BigDecimal("2.117401"), ratioThird));
+        assertTrue(ObjectUtil.equals(new BigDecimal("2.017401"), ratioFourth));
     }
 
     @BeforeEach

@@ -36,10 +36,10 @@ public class LumenInjectSingleCurrencyLargeCurrencyNumberTest extends BaseTest {
                 ))
                 .sumBigDecimal(s -> s);
         var obtainJapanCurrencyBalance = this.lumenContext.withdrawal(this.lumenContext.getJapan(), result);
-        assertTrue(ObjectUtil.equals(new BigDecimal("99.109604"), result));
-        assertTrue(ObjectUtil.equals(new BigDecimal("49776405562034064414090.241473"), obtainJapanCurrencyBalance));
-        assertTrue(ObjectUtil.equals(new BigDecimal("99.009900"), obtainCcuOfFirst));
-        assertTrue(ObjectUtil.equals(new BigDecimal("0.012749"), obtainCcuOfSix));
+        assertTrue(ObjectUtil.equals(new BigDecimal("99.1096930"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("49776428011468030338432.594539"), obtainJapanCurrencyBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("99.0100090"), obtainCcuOfFirst));
+        assertTrue(ObjectUtil.equals(new BigDecimal("0.012747"), obtainCcuOfSix));
     }
 
     @BeforeEach

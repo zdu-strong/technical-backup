@@ -1,13 +1,13 @@
 package com.john.project.model;
 
 import cn.hutool.core.util.NumberUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.john.project.common.uuid.UUIDUtil;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
+import org.apache.commons.lang3.StringUtils;
 import org.jinq.orm.stream.JinqStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -64,8 +64,8 @@ public class LumenContextCoreModel {
     }
 
     public BigDecimal inject(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInject) {
-        var sourceUsdCurrencyBalanceForInput = ObjectUtil.equals(usd.getId(), sourceCurrency.getId()) ? sourceCurrencyBalanceForInject : BigDecimal.ZERO;
-        var targetJapanCurrencyBalanceForInput = ObjectUtil.equals(usd.getId(), sourceCurrency.getId()) ? BigDecimal.ZERO : sourceCurrencyBalanceForInject;
+        var sourceUsdCurrencyBalanceForInput = StringUtils.equals(usd.getId(), sourceCurrency.getId()) ? sourceCurrencyBalanceForInject : BigDecimal.ZERO;
+        var targetJapanCurrencyBalanceForInput = StringUtils.equals(usd.getId(), sourceCurrency.getId()) ? BigDecimal.ZERO : sourceCurrencyBalanceForInject;
         return injectPair(sourceUsdCurrencyBalanceForInput, targetJapanCurrencyBalanceForInput);
     }
 
@@ -82,7 +82,11 @@ public class LumenContextCoreModel {
             return BigDecimal.ZERO;
         }
 
-        var obtainTargetCurrencyBalance = targetCurrencyBalance.multiply(ccuBalance).multiply(BigDecimal.TWO).divide(ccuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
+        var obtainTargetCurrencyBalance = targetCurrencyBalance
+                .multiply(ccuBalance)
+                .multiply(BigDecimal.TWO)
+                .divide(ccuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
+
         var lumenCcuBalanceModel = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), ccuBalance.negate());
         this.addCcuToList(lumenCcuBalanceModel);
 
@@ -102,6 +106,16 @@ public class LumenContextCoreModel {
     public BigDecimal getTotalCcuBalance() {
         var balance = this.combineBalance();
         return balance.getUsdCcuBalance().add(balance.getJapanCcuBalance());
+    }
+
+    public BigDecimal getUsdCcuBalance() {
+        var balance = this.combineBalance();
+        return balance.getUsdCcuBalance();
+    }
+
+    public BigDecimal getJapanCcuBalance() {
+        var balance = this.combineBalance();
+        return balance.getJapanCcuBalance();
     }
 
     private LumenCcuBalanceModel getCcuBalanceBeGenerate(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput) {
@@ -150,6 +164,7 @@ public class LumenContextCoreModel {
         if (NumberUtil.isGreater(obtainTargetCcuBalanceSecond, BigDecimal.ZERO)) {
             var obtainTargetCcuBalanceFourth = sourceCcuBalance.add(obtainSourceCcuBalance)
                     .subtract(targetCcuBalance.add(obtainTargetCcuBalance))
+                    .add(targetCcuBalance.add(obtainTargetCcuBalance).multiply(new BigDecimal("0.1")))
                     .max(BigDecimal.ZERO)
                     .min(obtainTargetCcuBalanceSecond);
             obtainTargetCcuBalanceThird = obtainTargetCcuBalanceSecond.subtract(obtainTargetCcuBalanceFourth);
@@ -185,7 +200,7 @@ public class LumenContextCoreModel {
 
     private LumenCcuBalanceModel getLumenCcuBalanceModel(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput, BigDecimal obtainCcuBalance) {
         var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
-        var isUsdOfSourceFirstCurrency = ObjectUtil.equals(usd.getId(), sourceCurrency.getId());
+        var isUsdOfSourceFirstCurrency = StringUtils.equals(usd.getId(), sourceCurrency.getId());
 
         var sourceCcuBalance = getCcuBalance(sourceCurrency);
         var targetCcuBalance = getCcuBalance(targetCurrency);
@@ -216,7 +231,7 @@ public class LumenContextCoreModel {
 
     private LumenCcuBalanceModel getLumenCcuBalanceModel(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInput, LumenCurrencyModel targetCurrency, BigDecimal targetCurrencyBalanceForInput, BigDecimal obtainSourceCcuBalance, BigDecimal obtainTargetCcuBalance) {
         var uuidUtil = SpringUtil.getBean(UUIDUtil.class);
-        var isUsdOfSourceFirstCurrency = ObjectUtil.equals(usd.getId(), sourceCurrency.getId());
+        var isUsdOfSourceFirstCurrency = StringUtils.equals(usd.getId(), sourceCurrency.getId());
         return new LumenCcuBalanceModel()
                 .setId(uuidUtil.v4())
                 .setUsdCurrencyBalance(isUsdOfSourceFirstCurrency ? sourceCurrencyBalanceForInput : targetCurrencyBalanceForInput)
@@ -244,31 +259,21 @@ public class LumenContextCoreModel {
                                 japan
                         )
                 )
-                .where(s -> ObjectUtil.notEqual(sourceCurrency.getId(), s.getId()))
+                .where(s -> !StringUtils.equals(sourceCurrency.getId(), s.getId()))
                 .getOnlyValue();
         return targetCurrency;
     }
 
     private BigDecimal getCurrencyBalance(LumenCurrencyModel lumenCurrencyModel) {
-        if (ObjectUtil.equals(usd.getId(), lumenCurrencyModel.getId())) {
+        if (StringUtils.equals(usd.getId(), lumenCurrencyModel.getId())) {
             return getUsdCurrencyBalance();
         } else {
             return getJapanCurrencyBalance();
         }
     }
 
-    private BigDecimal getUsdCcuBalance() {
-        var balance = this.combineBalance();
-        return balance.getUsdCcuBalance();
-    }
-
-    private BigDecimal getJapanCcuBalance() {
-        var balance = this.combineBalance();
-        return balance.getJapanCcuBalance();
-    }
-
     private BigDecimal getCcuBalance(LumenCurrencyModel lumenCurrencyModel) {
-        if (ObjectUtil.equals(usd.getId(), lumenCurrencyModel.getId())) {
+        if (StringUtils.equals(usd.getId(), lumenCurrencyModel.getId())) {
             return getUsdCcuBalance();
         } else {
             return getJapanCcuBalance();
