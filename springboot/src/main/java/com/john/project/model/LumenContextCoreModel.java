@@ -60,7 +60,22 @@ public class LumenContextCoreModel {
     public BigDecimal exchange(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForExchange) {
         var obtainSourceCcuBalance = this.inject(sourceCurrency, sourceCurrencyBalanceForExchange);
         var targetCurrency = getTargetCurrency(sourceCurrency);
-        return this.withdrawal(targetCurrency, obtainSourceCcuBalance);
+        var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
+        var totalCcuBalance = getTotalCcuBalance();
+
+        if (NumberUtil.equals(obtainSourceCcuBalance, BigDecimal.ZERO)) {
+            return BigDecimal.ZERO;
+        }
+
+        var obtainTargetCurrencyBalance = targetCurrencyBalance
+                .multiply(obtainSourceCcuBalance)
+                .multiply(BigDecimal.TWO)
+                .divide(obtainSourceCcuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
+
+        var lumenCcuBalanceModel = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), obtainSourceCcuBalance.negate());
+        this.addCcuToList(lumenCcuBalanceModel);
+
+        return obtainTargetCurrencyBalance;
     }
 
     public BigDecimal inject(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForInject) {
@@ -70,26 +85,11 @@ public class LumenContextCoreModel {
     }
 
     public BigDecimal withdrawal(LumenCurrencyModel targetCurrency, BigDecimal ccuBalance) {
+        var lumenCcuBalanceModel = this.withdrawalPair(ccuBalance);
         var sourceCurrency = getTargetCurrency(targetCurrency);
-        var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
-        var totalCcuBalance = getTotalCcuBalance();
-
-        checkLumenCcuBalance();
-        checkCcuBalanceGreaterThanOrEqualZero(ccuBalance);
-        checkCcuBalanceGreaterThanOrEqualTotalCcuBalance(ccuBalance, totalCcuBalance);
-
-        if (NumberUtil.equals(ccuBalance, BigDecimal.ZERO)) {
-            return BigDecimal.ZERO;
-        }
-
-        var obtainTargetCurrencyBalance = targetCurrencyBalance
-                .multiply(ccuBalance)
-                .multiply(BigDecimal.TWO)
-                .divide(ccuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
-
-        var lumenCcuBalanceModel = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), ccuBalance.negate());
-        this.addCcuToList(lumenCcuBalanceModel);
-
+        var obtainTargetCurrencyBalanceFirst = getCurrencyBalance(targetCurrency, lumenCcuBalanceModel);
+        var obtainTargetCurrencyBalanceSecond = this.exchange(sourceCurrency, getCurrencyBalance(sourceCurrency, lumenCcuBalanceModel));
+        var obtainTargetCurrencyBalance = obtainTargetCurrencyBalanceFirst.add(obtainTargetCurrencyBalanceSecond);
         return obtainTargetCurrencyBalance;
     }
 
@@ -166,7 +166,8 @@ public class LumenContextCoreModel {
                     .subtract(targetCcuBalance.add(obtainTargetCcuBalance))
                     .add(targetCcuBalance.add(obtainTargetCcuBalance).multiply(new BigDecimal("0.1")))
                     .max(BigDecimal.ZERO)
-                    .min(obtainTargetCcuBalanceSecond);
+                    .min(obtainTargetCcuBalanceSecond)
+                    .setScale(6, RoundingMode.FLOOR);
             obtainTargetCcuBalanceThird = obtainTargetCcuBalanceSecond.subtract(obtainTargetCcuBalanceFourth);
             obtainTargetCcuBalance = obtainTargetCcuBalance.add(obtainTargetCcuBalanceFourth);
         }
@@ -269,6 +270,14 @@ public class LumenContextCoreModel {
             return getUsdCurrencyBalance();
         } else {
             return getJapanCurrencyBalance();
+        }
+    }
+
+    private BigDecimal getCurrencyBalance(LumenCurrencyModel lumenCurrencyModel, LumenCcuBalanceModel lumenCcuBalanceModel) {
+        if (StringUtils.equals(usd.getId(), lumenCurrencyModel.getId())) {
+            return lumenCcuBalanceModel.getUsdCurrencyBalance();
+        } else {
+            return lumenCcuBalanceModel.getJapanCurrencyBalance();
         }
     }
 

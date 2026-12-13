@@ -18,8 +18,8 @@ public class LumenInjectTest extends BaseTest {
     public void test() {
         var result = this.lumenContext.inject(lumenContext.getUsd(), new BigDecimal(100));
         var obtainUsdCurrencyBalance = this.lumenContext.withdrawal(lumenContext.getUsd(), result);
-        assertTrue(ObjectUtil.equals(new BigDecimal("50.2762430"), result));
-        assertTrue(ObjectUtil.equals(new BigDecimal("66.911764"), obtainUsdCurrencyBalance));
+        assertTrue(ObjectUtil.equals(new BigDecimal("50.276243"), result));
+        assertTrue(ObjectUtil.equals(new BigDecimal("72.282403"), obtainUsdCurrencyBalance));
     }
 
     @BeforeEach

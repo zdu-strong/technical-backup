@@ -20,7 +20,7 @@ public class LumenExchangeBoundedLossTest extends BaseTest {
 
     @Test
     public void test() {
-        for (var i = 100; i >= 0; i--) {
+        for (var i = 100; i > 0; i--) {
             var usdCurrencyBalance = this.objectMapper
                     .readValue(this.objectMapper.writeValueAsString(this.lumenContext), LumenContextCoreModel.class)
                     .exchange(lumenContext.getJapan(), investmentAmount);

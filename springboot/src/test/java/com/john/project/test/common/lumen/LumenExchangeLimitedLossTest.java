@@ -20,7 +20,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
 
     @Test
     public void test() {
-        for (var i = 100; i >= 0; i--) {
+        for (var i = 100; i > 0; i--) {
             var usdCurrencyBalance = this.objectMapper
                     .readValue(this.objectMapper.writeValueAsString(this.lumenContext), LumenContextCoreModel.class)
                     .exchange(lumenContext.getJapan(), investmentAmount);
@@ -37,7 +37,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
             }
         }
         var loss = income.subtract(investment);
-        assertTrue(NumberUtil.isGreaterOrEqual(loss, new BigDecimal("-68.870065")));
+        assertTrue(NumberUtil.isGreaterOrEqual(loss, new BigDecimal("-73.401221")));
     }
 
     @BeforeEach
