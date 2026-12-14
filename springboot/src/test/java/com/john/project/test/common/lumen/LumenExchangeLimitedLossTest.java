@@ -16,7 +16,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
     private BigDecimal investment = BigDecimal.ZERO;
     private BigDecimal income = BigDecimal.ZERO;
     private BigDecimal investmentAmount = new BigDecimal("10000");
-    private BigDecimal incomeAmount = new BigDecimal("990.7");
+    private BigDecimal incomeAmount = new BigDecimal("1");
 
     @Test
     public void test() {
@@ -37,7 +37,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
             }
         }
         var loss = income.subtract(investment);
-        assertTrue(NumberUtil.isGreaterOrEqual(loss, new BigDecimal("-73.401221")));
+        assertTrue(NumberUtil.equals(loss, new BigDecimal("-73.401221")));
     }
 
     @BeforeEach
