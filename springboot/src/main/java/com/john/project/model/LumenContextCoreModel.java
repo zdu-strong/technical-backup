@@ -197,6 +197,7 @@ public class LumenContextCoreModel {
                     .add(obtainTargetCcuBalance);
             var ccuBalanceOfBase = sourceCcuBalance.add(obtainSourceCcuBalance);
             if (NumberUtil.isLess(totalCcuBalanceSecond, ccuBalanceOfBase.multiply(new BigDecimal(3)))) {
+                // 3 - 1(1 + x)
                 var obtainTargetCcuBalanceSixth = ccuBalanceOfBase.multiply(ccuBalanceOfBase)
                         .divide(ccuBalanceOfBase
                                         .multiply(new BigDecimal(3))
@@ -398,6 +399,20 @@ public class LumenContextCoreModel {
                 .setId(uuidUtil.v4())
                 .setName("JAPAN");
         this.ccuBalanceList = new ArrayList<>();
+    }
+
+    public LumenContextCoreModel(LumenContextCoreModel lumenContextCoreModel) {
+        usd = lumenContextCoreModel.getUsd();
+        japan = lumenContextCoreModel.getJapan();
+        this.ccuBalanceList = new ArrayList<>();
+        this.ccuBalanceList.add(getLumenCcuBalanceModel(
+                usd,
+                lumenContextCoreModel.getUsdCurrencyBalance(),
+                japan,
+                lumenContextCoreModel.getJapanCurrencyBalance(),
+                lumenContextCoreModel.getUsdCcuBalance(),
+                lumenContextCoreModel.getJapanCcuBalance()
+        ));
     }
 
 }

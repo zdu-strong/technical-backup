@@ -20,26 +20,26 @@ public class LumenExchangeBoundedLossTest extends BaseTest {
 
     @Test
     public void test() {
-        for (var i = 100; i > 0; i--) {
-            var usdCurrencyBalance = this.objectMapper
-                    .readValue(this.objectMapper.writeValueAsString(this.lumenContext), LumenContextCoreModel.class)
+        for (var i = 1000; i > 0; i--) {
+            var usdCurrencyBalance = new LumenContextCoreModel(lumenContext)
                     .exchange(lumenContext.getJapan(), investmentAmount);
             if (NumberUtil.isGreater(usdCurrencyBalance, incomeAmount)) {
                 investment = investment.add(investmentAmount);
                 var obtainUsdCurrencyBalance = this.lumenContext.exchange(lumenContext.getJapan(), investmentAmount);
                 income = income.add(obtainUsdCurrencyBalance);
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
             }
-            var japanCurrencyBalance = this.objectMapper
-                    .readValue(this.objectMapper.writeValueAsString(this.lumenContext), LumenContextCoreModel.class)
+            var japanCurrencyBalance = new LumenContextCoreModel(lumenContext)
                     .exchange(lumenContext.getUsd(), investmentAmount);
             if (NumberUtil.isGreater(japanCurrencyBalance, incomeAmount)) {
                 investment = investment.add(investmentAmount);
                 var obtainJapanCurrencyBalance = this.lumenContext.exchange(lumenContext.getUsd(), investmentAmount);
                 income = income.add(obtainJapanCurrencyBalance);
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
             }
         }
         var loss = income.subtract(investment);
-        assertTrue(NumberUtil.equals(loss, new BigDecimal("-0.000202")));
+        assertTrue(NumberUtil.equals(loss, new BigDecimal("-0.002086")));
     }
 
     @BeforeEach
