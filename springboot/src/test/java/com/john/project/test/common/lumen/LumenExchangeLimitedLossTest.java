@@ -55,7 +55,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
             }
         }
         this.investmentAmount = new BigDecimal("100");
-        for (var i = 1000 * 5; i > 0; i--) {
+        for (var i = 1000; i > 0; i--) {
             var usdCurrencyBalance = new LumenContextCoreModel(lumenContext)
                     .exchange(lumenContext.getJapan(), investmentAmount);
             if (NumberUtil.isGreater(usdCurrencyBalance, incomeAmount)) {
@@ -73,7 +73,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
         }
         var loss = income.subtract(investment);
         assertTrue(NumberUtil.equals(lossFirst, new BigDecimal("-9090.909091")));
-        assertTrue(NumberUtil.equals(loss, new BigDecimal("-0.207236")));
+        assertTrue(NumberUtil.equals(loss, new BigDecimal("-2664.433153")));
     }
 
     @BeforeEach

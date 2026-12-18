@@ -182,7 +182,7 @@ public class LumenContextCoreModel {
             var tempObtainTargetCcuBalance = obtainTargetCcuBalance;
             var tempObtainTargetCcuBalanceFourth = obtainTargetCcuBalanceFourth;
             var obtainTargetCcuBalanceFifth = Optional.of(sourceCcuBalance.add(obtainSourceCcuBalance))
-                    .map(s -> isExchange ? s.multiply(new BigDecimal("1.2")) : s)
+                    .map(s -> isExchange ? s.multiply(new BigDecimal("1.1")) : s)
                     .map(s -> s.subtract(targetCcuBalance.add(tempObtainTargetCcuBalance)))
                     .map(s -> s.max(BigDecimal.ZERO)
                             .min(tempObtainTargetCcuBalanceFourth)

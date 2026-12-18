@@ -23,8 +23,8 @@ public class LumenExchangeMicroArbitrageTest extends BaseTest {
             this.lumenContext = new LumenContextCoreModel(this.lumenContext);
         }
         var ratio = income.divide(new BigDecimal(1000), 6, RoundingMode.FLOOR);
-        assertTrue(NumberUtil.equals(income, new BigDecimal("473.167806")));
-        assertTrue(NumberUtil.equals(ratio, new BigDecimal("0.473167")));
+        assertTrue(NumberUtil.equals(income, new BigDecimal("472.020978")));
+        assertTrue(NumberUtil.equals(ratio, new BigDecimal("0.472020")));
     }
 
     @BeforeEach
