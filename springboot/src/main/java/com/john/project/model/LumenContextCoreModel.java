@@ -73,18 +73,10 @@ public class LumenContextCoreModel {
         }
 
         // Use CCU to exchange currency
-        var obtainTargetCurrencyBalance = BigDecimal.ZERO;
-
-        if (NumberUtil.isLess(targetCcuBalance.multiply(new BigDecimal("1.1")), sourceCcuBalance)) {
-            obtainTargetCurrencyBalance = targetCurrencyBalance
-                    .multiply(obtainSourceCcuBalance)
-                    .divide(obtainSourceCcuBalance.add(sourceCcuBalance), 6, RoundingMode.FLOOR);
-        } else {
-            obtainTargetCurrencyBalance = targetCurrencyBalance
-                    .multiply(obtainSourceCcuBalance)
-                    .multiply(BigDecimal.TWO)
-                    .divide(obtainSourceCcuBalance.multiply(BigDecimal.TWO).add(sourceCcuBalance).add(targetCcuBalance), 6, RoundingMode.FLOOR);
-        }
+        var obtainTargetCurrencyBalance = targetCurrencyBalance
+                .multiply(obtainSourceCcuBalance)
+                .multiply(BigDecimal.TWO)
+                .divide(obtainSourceCcuBalance.multiply(BigDecimal.TWO).add(sourceCcuBalance).add(targetCcuBalance), 6, RoundingMode.FLOOR);
 
         var lumenCcuBalanceModelSecond = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), obtainSourceCcuBalance.negate());
         this.addCcuToList(lumenCcuBalanceModelSecond);
@@ -190,7 +182,7 @@ public class LumenContextCoreModel {
             var tempObtainTargetCcuBalance = obtainTargetCcuBalance;
             var tempObtainTargetCcuBalanceFourth = obtainTargetCcuBalanceFourth;
             var obtainTargetCcuBalanceFifth = Optional.of(sourceCcuBalance.add(obtainSourceCcuBalance))
-                    .map(s -> isExchange ? s.multiply(new BigDecimal("1.1")) : s)
+                    .map(s -> isExchange ? s.multiply(new BigDecimal("1.2")) : s)
                     .map(s -> s.subtract(targetCcuBalance.add(tempObtainTargetCcuBalance)))
                     .map(s -> s.max(BigDecimal.ZERO)
                             .min(tempObtainTargetCcuBalanceFourth)

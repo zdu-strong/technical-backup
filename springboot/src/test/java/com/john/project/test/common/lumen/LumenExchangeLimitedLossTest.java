@@ -37,9 +37,43 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
                 this.lumenContext = new LumenContextCoreModel(lumenContext);
             }
         }
+        this.investmentAmount = new BigDecimal("1000");
+        for (var i = 1000; i > 0; i--) {
+            var usdCurrencyBalance = new LumenContextCoreModel(lumenContext)
+                    .exchange(lumenContext.getJapan(), investmentAmount);
+            if (NumberUtil.isGreater(usdCurrencyBalance, incomeAmount)) {
+                investment = investment.add(investmentAmount);
+                income = income.add(this.lumenContext.exchange(lumenContext.getJapan(), investmentAmount));
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
+            }
+            var japanCurrencyBalance = new LumenContextCoreModel(lumenContext)
+                    .exchange(lumenContext.getUsd(), investmentAmount);
+            if (NumberUtil.isGreater(japanCurrencyBalance, incomeAmount)) {
+                investment = investment.add(investmentAmount);
+                income = income.add(this.lumenContext.exchange(lumenContext.getUsd(), investmentAmount));
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
+            }
+        }
+        this.investmentAmount = new BigDecimal("100");
+        for (var i = 1000 * 5; i > 0; i--) {
+            var usdCurrencyBalance = new LumenContextCoreModel(lumenContext)
+                    .exchange(lumenContext.getJapan(), investmentAmount);
+            if (NumberUtil.isGreater(usdCurrencyBalance, incomeAmount)) {
+                investment = investment.add(investmentAmount);
+                income = income.add(this.lumenContext.exchange(lumenContext.getJapan(), investmentAmount));
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
+            }
+            var japanCurrencyBalance = new LumenContextCoreModel(lumenContext)
+                    .exchange(lumenContext.getUsd(), investmentAmount);
+            if (NumberUtil.isGreater(japanCurrencyBalance, incomeAmount)) {
+                investment = investment.add(investmentAmount);
+                income = income.add(this.lumenContext.exchange(lumenContext.getUsd(), investmentAmount));
+                this.lumenContext = new LumenContextCoreModel(lumenContext);
+            }
+        }
         var loss = income.subtract(investment);
         assertTrue(NumberUtil.equals(lossFirst, new BigDecimal("-9090.909091")));
-        assertTrue(NumberUtil.equals(loss, new BigDecimal("-3020.621727")));
+        assertTrue(NumberUtil.equals(loss, new BigDecimal("-0.207236")));
     }
 
     @BeforeEach
