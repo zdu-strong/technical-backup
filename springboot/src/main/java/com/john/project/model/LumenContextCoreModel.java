@@ -58,24 +58,33 @@ public class LumenContextCoreModel {
     }
 
     public BigDecimal exchange(LumenCurrencyModel sourceCurrency, BigDecimal sourceCurrencyBalanceForExchange) {
-        // Obtain CCU after injection
         var targetCurrency = getTargetCurrency(sourceCurrency);
+        var sourceCcuBalance = getCcuBalance(sourceCurrency);
+        var targetCcuBalance = getCcuBalance(targetCurrency);
+        var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
+
+        // Obtain CCU after injection
         var lumenCcuBalanceModelFirst = getCcuBalanceBeGenerate(sourceCurrency, sourceCurrencyBalanceForExchange, targetCurrency, BigDecimal.ZERO, true);
         this.addCcuToList(lumenCcuBalanceModelFirst);
         var obtainSourceCcuBalance = getCcuBalance(sourceCurrency, lumenCcuBalanceModelFirst);
-
-        var targetCurrencyBalance = getCurrencyBalance(targetCurrency);
-        var totalCcuBalance = getTotalCcuBalance();
 
         if (NumberUtil.equals(obtainSourceCcuBalance, BigDecimal.ZERO)) {
             return BigDecimal.ZERO;
         }
 
         // Use CCU to exchange currency
-        var obtainTargetCurrencyBalance = targetCurrencyBalance
-                .multiply(obtainSourceCcuBalance)
-                .multiply(BigDecimal.TWO)
-                .divide(obtainSourceCcuBalance.add(totalCcuBalance), 6, RoundingMode.FLOOR);
+        var obtainTargetCurrencyBalance = BigDecimal.ZERO;
+
+        if (NumberUtil.isLess(targetCcuBalance.multiply(new BigDecimal("1.1")), sourceCcuBalance)) {
+            obtainTargetCurrencyBalance = targetCurrencyBalance
+                    .multiply(obtainSourceCcuBalance)
+                    .divide(obtainSourceCcuBalance.add(sourceCcuBalance), 6, RoundingMode.FLOOR);
+        } else {
+            obtainTargetCurrencyBalance = targetCurrencyBalance
+                    .multiply(obtainSourceCcuBalance)
+                    .multiply(BigDecimal.TWO)
+                    .divide(obtainSourceCcuBalance.multiply(BigDecimal.TWO).add(sourceCcuBalance).add(targetCcuBalance), 6, RoundingMode.FLOOR);
+        }
 
         var lumenCcuBalanceModelSecond = this.getLumenCcuBalanceModel(sourceCurrency, BigDecimal.ZERO, targetCurrency, obtainTargetCurrencyBalance.negate(), obtainSourceCcuBalance.negate());
         this.addCcuToList(lumenCcuBalanceModelSecond);
@@ -180,8 +189,9 @@ public class LumenContextCoreModel {
 
             var tempObtainTargetCcuBalance = obtainTargetCcuBalance;
             var tempObtainTargetCcuBalanceFourth = obtainTargetCcuBalanceFourth;
-            var obtainTargetCcuBalanceFifth = Optional.of(sourceCcuBalance.add(obtainSourceCcuBalance).subtract(targetCcuBalance.add(obtainTargetCcuBalance)))
-                    .map(s -> isExchange ? s.add(targetCcuBalance.add(tempObtainTargetCcuBalance).multiply(new BigDecimal("0.1"))) : s)
+            var obtainTargetCcuBalanceFifth = Optional.of(sourceCcuBalance.add(obtainSourceCcuBalance))
+                    .map(s -> isExchange ? s.multiply(new BigDecimal("1.1")) : s)
+                    .map(s -> s.subtract(targetCcuBalance.add(tempObtainTargetCcuBalance)))
                     .map(s -> s.max(BigDecimal.ZERO)
                             .min(tempObtainTargetCcuBalanceFourth)
                             .setScale(6, RoundingMode.FLOOR))

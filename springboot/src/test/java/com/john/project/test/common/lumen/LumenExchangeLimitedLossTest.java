@@ -39,7 +39,7 @@ public class LumenExchangeLimitedLossTest extends BaseTest {
         }
         var loss = income.subtract(investment);
         assertTrue(NumberUtil.equals(lossFirst, new BigDecimal("-9090.909091")));
-        assertTrue(NumberUtil.equals(loss, new BigDecimal("-25.001819")));
+        assertTrue(NumberUtil.equals(loss, new BigDecimal("-3020.621727")));
     }
 
     @BeforeEach
