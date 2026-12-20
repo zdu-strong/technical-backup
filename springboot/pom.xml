@@ -38,7 +38,7 @@
         <sql-maven-plugin.version>3.0.0</sql-maven-plugin.version>
         <jinq-jpa.version>2.0.3</jinq-jpa.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <tika-core.version>4.2.0</tika-core.version>
+        <tika-core.version>4.3.0</tika-core.version>
         <java-jwt.version>4.6.2</java-jwt.version>
         <guava.version>33.8.0-jre</guava.version>
         <com-google-zxing-core.version>3.5.4</com-google-zxing-core.version>
@@ -49,10 +49,10 @@
         <j3d-core-utils.version>1.3.1</j3d-core-utils.version>
         <gdx-bullet.version>1.14.2</gdx-bullet.version>
         <aliyun-sdk-oss.version>3.18.5</aliyun-sdk-oss.version>
-        <google-cloud-spanner-hibernate-dialect.version>4.3.0</google-cloud-spanner-hibernate-dialect.version>
+        <google-cloud-spanner-hibernate-dialect.version>4.3.1</google-cloud-spanner-hibernate-dialect.version>
         <liquibase-spanner.version>4.33.0.4</liquibase-spanner.version>
         <commons-compress.version>1.28.0</commons-compress.version>
-        <org-tukaani-xz.version>1.12</org-tukaani-xz.version>
+        <org-tukaani-xz.version>1.13</org-tukaani-xz.version>
         <sneakyfun.version>1.0.0</sneakyfun.version>
         <commons-exec.version>1.6.0</commons-exec.version>
         <chicory.version>1.7.5</chicory.version>

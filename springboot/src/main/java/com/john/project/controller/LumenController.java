@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -34,7 +35,7 @@ public class LumenController extends BaseController {
         var sourceCurrency = JinqStream.from(List.of(this.lumenContextCoreModel.getUsd(), this.lumenContextCoreModel.getJapan()))
                 .where(s -> ObjectUtil.equals(s.getName(), sourceCurrencyUnit))
                 .getOnlyValue();
-        var targetCurrencyBalance = this.objectMapper.readValue(this.objectMapper.writeValueAsString(this.lumenContextCoreModel), LumenContextCoreModel.class).exchange(sourceCurrency, sourceCurrencyBalance);
+        var targetCurrencyBalance = new LumenContextCoreModel(this.lumenContextCoreModel).exchange(sourceCurrency, sourceCurrencyBalance);
         return ResponseEntity.ok(targetCurrencyBalance);
     }
 
